@@ -122,4 +122,24 @@ if __name__ == "__main__":
     async def health():
         return "ok"
 
+    @server.app.get("/v1/models")
+    async def list_models():
+        import glob as _glob
+        models_dir = os.path.join(os.path.dirname(__file__), "models")
+        models = [
+            os.path.splitext(os.path.basename(p))[0]
+            for p in _glob.glob(os.path.join(models_dir, "*.onnx"))
+        ]
+        return {"object": "list", "data": [{"id": m} for m in models]}
+
+    @server.app.get("/v1/audio/voices")
+    async def list_voices(model: str = ""):
+        import glob as _glob
+        models_dir = os.path.join(os.path.dirname(__file__), "models")
+        voices = [
+            {"id": os.path.splitext(os.path.basename(p))[0]}
+            for p in _glob.glob(os.path.join(models_dir, "*.onnx"))
+        ]
+        return {"voices": voices}
+
     server.run(port=os.getenv("PORT", 8000), generate_client_file=False)
